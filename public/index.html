@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sigma MDX — WhatsApp Bot Builder</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <meta name="description" content="Build and deploy personalized WhatsApp bots powered by Baileys. No coding required." />
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.102.546 4.07 1.5 5.78L.057 23.617a.75.75 0 0 0 .934.876l6.141-1.608A11.953 11.953 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.75a9.731 9.731 0 0 1-4.953-1.353l-.354-.213-3.642.955.97-3.546-.232-.365A9.708 9.708 0 0 1 2.25 12C2.25 6.615 6.615 2.25 12 2.25S21.75 6.615 21.75 12 17.385 21.75 12 21.75z"/></svg>
+      Sigma <span>MDX</span>
+    </div>
+    <nav>
+      <a href="/builder.html">Build a Bot</a>
+      <a href="/session.html">Get Session</a>
+      <a href="/shared.html">Shared Bot</a>
+      <a href="https://github.com" target="_blank">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="badge">WhatsApp Bot Builder</div>
+      <h1>Build your <span class="accent">WhatsApp Bot</span><br />in minutes</h1>
+      <p>
+        Personalize your Baileys-powered bot, choose the features you want,
+        and get the full source code — as a ZIP or pushed directly to your GitHub.
+      </p>
+      <div class="hero-actions">
+        <a href="/builder.html" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Start Building
+        </a>
+        <a href="/shared.html" class="btn btn-outline">Use Shared Bot</a>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" style="padding-top:0">
+      <div class="features" style="padding:0">
+        <div class="feature-card">
+          <div class="icon">🎨</div>
+          <h3>Full Personalization</h3>
+          <p>Set your bot's name, prefix, welcome message, language, and enabled commands.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">📦</div>
+          <h3>Download as ZIP</h3>
+          <p>Get a ready-to-run Node.js project with all your settings baked in.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🐙</div>
+          <h3>Push to GitHub</h3>
+          <p>Authorize with GitHub and we push the generated code straight to your repo.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">⚡</div>
+          <h3>Shared Deployment</h3>
+          <p>Don't want to host anything? Just scan a QR and run the Sigma MDX bot on your number.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🤖</div>
+          <h3>Built on Baileys</h3>
+          <p>Uses the latest @whiskeysockets/baileys library — no WhatsApp Business API required.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🔌</div>
+          <h3>Feature Modules</h3>
+          <p>Sticker maker, TTS, AI responses, group admin tools, anti-spam and more.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section">
+      <h2 class="section-title">How it works</h2>
+      <p class="section-sub">Three steps to your personalized WhatsApp bot.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem">
+        <div class="card">
+          <div style="font-size:1.5rem;font-weight:800;color:var(--green);margin-bottom:.75rem">01</div>
+          <h3 style="margin-bottom:.4rem">Configure</h3>
+          <p style="color:var(--text-muted);font-size:.9rem">Fill in your bot's name, prefix, owner info, and pick the features you want.</p>
+        </div>
+        <div class="card">
+          <div style="font-size:1.5rem;font-weight:800;color:var(--green);margin-bottom:.75rem">02</div>
+          <h3 style="margin-bottom:.4rem">Generate</h3>
+          <p style="color:var(--text-muted);font-size:.9rem">We generate a full Node.js Baileys project with your settings applied.</p>
+        </div>
+        <div class="card">
+          <div style="font-size:1.5rem;font-weight:800;color:var(--green);margin-bottom:.75rem">03</div>
+          <h3 style="margin-bottom:.4rem">Deploy</h3>
+          <p style="color:var(--text-muted);font-size:.9rem">Download the ZIP, push to GitHub, or scan the QR to run it now.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built with love by <strong>Muzan Sigma</strong> — Sigma MDX &copy; 2024</p>
+  </footer>
+
+</body>
+</html>

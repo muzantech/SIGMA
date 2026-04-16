@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shared Bot — Sigma MDX</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <style>
+    .shared-container { max-width: 520px; margin: 4rem auto; padding: 0 1.5rem; text-align: center; }
+    .shared-container h1 { font-size: 2rem; font-weight: 800; margin-bottom: .5rem; }
+    .shared-container p { color: var(--text-muted); margin-bottom: 2rem; }
+    .qr-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-box img { border-radius: 8px; max-width: 220px; }
+    .qr-placeholder { color: var(--text-muted); font-size: .9rem; }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .3rem .85rem;
+      border-radius: 50px;
+      font-size: .82rem;
+      font-weight: 600;
+    }
+    .status-pending { background: rgba(255,193,7,.1); color: #ffc107; border: 1px solid rgba(255,193,7,.3); }
+    .status-connected { background: rgba(37,211,102,.1); color: var(--green); border: 1px solid rgba(37,211,102,.3); }
+    .status-error { background: rgba(248,81,73,.1); color: var(--danger); border: 1px solid rgba(248,81,73,.3); }
+    .pulse { animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+    .phone-form { display: flex; gap: .75rem; margin-bottom: 1rem; }
+    .phone-form input { flex: 1; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.102.546 4.07 1.5 5.78L.057 23.617a.75.75 0 0 0 .934.876l6.141-1.608A11.953 11.953 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.75a9.731 9.731 0 0 1-4.953-1.353l-.354-.213-3.642.955.97-3.546-.232-.365A9.708 9.708 0 0 1 2.25 12C2.25 6.615 6.615 2.25 12 2.25S21.75 6.615 21.75 12 17.385 21.75 12 21.75z"/></svg>
+      Sigma <span>MDX</span>
+    </div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/builder.html">Build a Bot</a>
+    </nav>
+  </header>
+
+  <div class="shared-container">
+    <h1>⚡ Shared Bot</h1>
+    <p>
+      Run the <strong>Sigma MDX</strong> bot on your WhatsApp number.<br />
+      No setup needed — just scan the QR code.
+    </p>
+
+    <div id="setup-form">
+      <div class="phone-form">
+        <input class="form-input" id="phoneInput" type="tel" placeholder="+1234567890" />
+        <button class="btn btn-primary" onclick="startDeploy()">Start</button>
+      </div>
+      <div id="form-error" class="alert alert-error" style="text-align:left"></div>
+    </div>
+
+    <div id="qr-section" style="display:none">
+      <div id="status-area" style="margin-bottom:1rem">
+        <span class="status-badge status-pending pulse" id="status-badge">
+          <span>⏳</span> Waiting for QR...
+        </span>
+      </div>
+
+      <div class="qr-box" id="qr-box">
+        <div class="qr-placeholder pulse">Generating QR code...</div>
+      </div>
+
+      <p style="font-size:.875rem;color:var(--text-muted);margin-bottom:1.5rem">
+        Open WhatsApp → Settings → Linked Devices → Link a Device → scan the QR above.
+      </p>
+
+      <button class="btn btn-outline btn-sm" onclick="stopSession()">Stop &amp; Disconnect</button>
+    </div>
+
+    <div id="connected-section" style="display:none">
+      <div style="font-size:4rem;margin-bottom:1rem">✅</div>
+      <h2 style="color:var(--green);margin-bottom:.5rem">Connected!</h2>
+      <p style="color:var(--text-muted);margin-bottom:1.5rem">
+        Your Sigma MDX bot is now active on your WhatsApp.<br />
+        Send <strong>!help</strong> to see all commands.
+      </p>
+      <button class="btn btn-outline" onclick="resetPage()">Use another number</button>
+    </div>
+  </div>
+
+  <script src="/js/shared.js"></script>
+</body>
+</html>

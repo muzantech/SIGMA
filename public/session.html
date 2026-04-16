@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Get Session ID — Sigma MDX</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <style>
+    .session-wrap { max-width: 520px; margin: 3rem auto; padding: 0 1.5rem; }
+    .session-wrap h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: .4rem; }
+    .session-wrap > p { color: var(--text-muted); margin-bottom: 2rem; }
+
+    /* Tabs */
+    .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+    .tab {
+      padding: .65rem 1.25rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: .9rem;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: color .15s, border-color .15s;
+    }
+    .tab.active { color: var(--green); border-bottom-color: var(--green); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Pair code */
+    .phone-row { display: flex; gap: .75rem; }
+    .phone-row input { flex: 1; }
+    .code-display {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      text-align: center;
+      margin: 1.5rem 0;
+    }
+    .code-display .code {
+      font-size: 2.5rem;
+      font-weight: 900;
+      letter-spacing: .25em;
+      color: var(--green);
+      font-family: monospace;
+    }
+    .code-display .code-hint { font-size: .85rem; color: var(--text-muted); margin-top: .5rem; }
+
+    /* QR box */
+    .qr-area {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      text-align: center;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+    }
+    .qr-area img { max-width: 220px; border-radius: 8px; }
+    .qr-area .qr-hint { color: var(--text-muted); font-size: .85rem; margin-top: 1rem; }
+
+    /* Session ID result */
+    .session-result {
+      background: rgba(37,211,102,.07);
+      border: 1px solid rgba(37,211,102,.3);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+      display: none;
+    }
+    .session-result.show { display: block; }
+    .session-result label { font-size: .8rem; color: var(--green); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .session-result .sid {
+      font-family: monospace;
+      font-size: .78rem;
+      word-break: break-all;
+      color: var(--text);
+      margin: .4rem 0;
+      background: var(--surface2);
+      padding: .5rem .75rem;
+      border-radius: 6px;
+    }
+    .copy-row { display: flex; gap: .5rem; margin-top: .5rem; }
+
+    /* Steps hint */
+    .steps-hint ol { padding-left: 1.25rem; color: var(--text-muted); font-size: .875rem; line-height: 1.9; }
+    .steps-hint strong { color: var(--text); }
+
+    /* Status badge */
+    .badge { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .75rem; border-radius: 50px; font-size: .8rem; font-weight: 600; margin-bottom: 1rem; }
+    .badge-waiting { background: rgba(255,193,7,.1); color: #ffc107; border: 1px solid rgba(255,193,7,.3); }
+    .badge-ok { background: rgba(37,211,102,.1); color: var(--green); border: 1px solid rgba(37,211,102,.3); }
+    .badge-error { background: rgba(248,81,73,.1); color: var(--danger); border: 1px solid rgba(248,81,73,.3); }
+    .pulse { animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.5} }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.102.546 4.07 1.5 5.78L.057 23.617a.75.75 0 0 0 .934.876l6.141-1.608A11.953 11.953 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.75a9.731 9.731 0 0 1-4.953-1.353l-.354-.213-3.642.955.97-3.546-.232-.365A9.708 9.708 0 0 1 2.25 12C2.25 6.615 6.615 2.25 12 2.25S21.75 6.615 21.75 12 17.385 21.75 12 21.75z"/></svg>
+      Sigma <span>MDX</span>
+    </div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/builder.html">Build a Bot</a>
+    </nav>
+  </header>
+
+  <div class="session-wrap">
+    <h1>🔑 Get Session ID</h1>
+    <p>Generate your <code>SIGMA-MDXi~</code> session ID to link your WhatsApp number to the bot.</p>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('pair')">📱 Pairing Code <small>(recommended)</small></div>
+      <div class="tab" onclick="switchTab('qr')">📷 QR Code</div>
+    </div>
+
+    <!-- Pair Code Tab -->
+    <div class="tab-panel active" id="tab-pair">
+      <div class="steps-hint" style="margin-bottom:1.5rem">
+        <ol>
+          <li>Enter your WhatsApp number with country code</li>
+          <li>Click <strong>Get Code</strong> — a pairing code will appear</li>
+          <li>Open WhatsApp → <strong>Settings → Linked Devices → Link a Device → Link with phone number</strong></li>
+          <li>Enter the 8-character code</li>
+          <li>Your Session ID will be sent to your own WhatsApp chat</li>
+        </ol>
+      </div>
+
+      <div class="phone-row">
+        <input class="form-input" id="pairNumber" type="tel" placeholder="+32466304227" />
+        <button class="btn btn-primary" id="pairBtn" onclick="getPairCode()">Get Code</button>
+      </div>
+      <div id="pair-error" class="alert alert-error" style="margin-top:.75rem"></div>
+
+      <div class="code-display" id="code-display" style="display:none">
+        <div class="badge badge-waiting pulse" id="pair-status">⏳ Waiting for connection...</div>
+        <div class="code" id="pair-code">--------</div>
+        <div class="code-hint">Enter this code in WhatsApp → Settings → Linked Devices → Link with phone number</div>
+      </div>
+
+      <div class="session-result" id="pair-session-result">
+        <label>Your Session ID</label>
+        <div class="sid" id="pair-session-id"></div>
+        <div class="copy-row">
+          <button class="btn btn-primary btn-sm" onclick="copySession('pair-session-id')">Copy</button>
+          <a href="/builder.html" class="btn btn-outline btn-sm">→ Go to Builder</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR Code Tab -->
+    <div class="tab-panel" id="tab-qr">
+      <div class="steps-hint" style="margin-bottom:1.5rem">
+        <ol>
+          <li>Click <strong>Generate QR</strong></li>
+          <li>Scan the QR code with WhatsApp → <strong>Linked Devices → Link a Device</strong></li>
+          <li>Your Session ID will appear here and be sent to your WhatsApp</li>
+        </ol>
+      </div>
+
+      <button class="btn btn-primary" id="qrBtn" onclick="startQR()">Generate QR Code</button>
+
+      <div id="qr-section" style="margin-top:1.5rem;display:none">
+        <div id="qr-badge" class="badge badge-waiting pulse">⏳ Generating QR...</div>
+        <div class="qr-area" id="qr-box">
+          <div style="color:var(--text-muted)" class="pulse">Loading...</div>
+        </div>
+      </div>
+
+      <div class="session-result" id="qr-session-result">
+        <label>Your Session ID</label>
+        <div class="sid" id="qr-session-id"></div>
+        <div class="copy-row">
+          <button class="btn btn-primary btn-sm" onclick="copySession('qr-session-id')">Copy</button>
+          <a href="/builder.html" class="btn btn-outline btn-sm">→ Go to Builder</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let qrEventSource = null;
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab, .tab-panel').forEach(el => el.classList.remove('active'));
+      document.querySelector(`.tab[onclick="switchTab('${name}')"]`).classList.add('active');
+      document.getElementById(`tab-${name}`).classList.add('active');
+    }
+
+    // ---- Pairing Code ----
+    async function getPairCode() {
+      const number = document.getElementById('pairNumber').value.trim();
+      if (!/^\+?[0-9]{7,15}$/.test(number)) {
+        showPairError('Enter a valid phone number with country code.');
+        return;
+      }
+
+      const btn = document.getElementById('pairBtn');
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+      hidePairError();
+
+      try {
+        const res = await fetch(`/api/session/pair?number=${encodeURIComponent(number)}`);
+        const data = await res.json();
+        if (!res.ok) { showPairError(data.error || 'Failed.'); btn.disabled = false; btn.textContent = 'Get Code'; return; }
+
+        document.getElementById('pair-code').textContent = data.code;
+        document.getElementById('code-display').style.display = 'block';
+        btn.textContent = 'Code Sent!';
+
+        // Poll for session ID arriving (bot sends it to WhatsApp within ~30s)
+        // We show a hint to check WhatsApp instead of polling
+        document.getElementById('pair-status').textContent = '✅ Code ready — enter it in WhatsApp';
+        document.getElementById('pair-status').className = 'badge badge-ok';
+
+        // Note: session ID will be sent to the user's WhatsApp by the server
+        showPairHint();
+      } catch {
+        showPairError('Network error. Try again.');
+        btn.disabled = false;
+        btn.textContent = 'Get Code';
+      }
+    }
+
+    function showPairHint() {
+      const result = document.getElementById('pair-session-result');
+      result.classList.add('show');
+      document.getElementById('pair-session-id').textContent = '⬆️ After connecting, your Session ID will be sent to your own WhatsApp chat. Copy it and paste it in the builder.';
+      // Remove copy button since it's just a hint
+      document.querySelector('#pair-session-result .copy-row').style.display = 'flex';
+    }
+
+    function showPairError(msg) {
+      const el = document.getElementById('pair-error');
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+    function hidePairError() {
+      document.getElementById('pair-error').classList.remove('show');
+    }
+
+    // ---- QR Code ----
+    function startQR() {
+      if (qrEventSource) { qrEventSource.close(); qrEventSource = null; }
+
+      document.getElementById('qrBtn').disabled = true;
+      document.getElementById('qr-section').style.display = 'block';
+      document.getElementById('qr-session-result').classList.remove('show');
+
+      qrEventSource = new EventSource('/api/session/qr');
+
+      qrEventSource.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+
+        if (data.type === 'qr') {
+          document.getElementById('qr-box').innerHTML = `<img src="${data.qr}" alt="QR Code" /><div class="qr-hint">Scan with WhatsApp → Linked Devices</div>`;
+          setQRBadge('waiting', '📷 Scan the QR code');
+        }
+
+        if (data.type === 'status' && data.status === 'connected') {
+          setQRBadge('ok', '✅ Connected! Extracting session...');
+        }
+
+        if (data.type === 'session') {
+          setQRBadge('ok', '✅ Session ready!');
+          document.getElementById('qr-session-id').textContent = data.sessionId;
+          document.getElementById('qr-session-result').classList.add('show');
+          document.getElementById('qr-box').innerHTML = `<div style="font-size:3rem">✅</div><div class="qr-hint">Connected successfully!</div>`;
+          qrEventSource.close();
+          document.getElementById('qrBtn').disabled = false;
+          document.getElementById('qrBtn').textContent = 'Generate New QR';
+
+          // Auto-fill builder if redirected
+          sessionStorage.setItem('sigmaSessionId', data.sessionId);
+        }
+
+        if (data.type === 'error') {
+          setQRBadge('error', '❌ ' + data.message);
+          document.getElementById('qrBtn').disabled = false;
+          qrEventSource.close();
+        }
+      };
+
+      qrEventSource.onerror = () => {
+        setQRBadge('error', '❌ Connection lost');
+        document.getElementById('qrBtn').disabled = false;
+      };
+    }
+
+    function setQRBadge(type, text) {
+      const badge = document.getElementById('qr-badge');
+      badge.className = `badge badge-${type === 'waiting' ? 'waiting pulse' : type === 'ok' ? 'ok' : 'error'}`;
+      badge.textContent = text;
+    }
+
+    function copySession(id) {
+      const text = document.getElementById(id).textContent;
+      if (text.startsWith('SIGMA-MDXi~')) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert('Session ID copied! Paste it in the builder.');
+        });
+      }
+    }
+
+    // Auto-fill from sessionStorage if coming from builder
+    window.addEventListener('load', () => {
+      const sid = sessionStorage.getItem('sigmaSessionId');
+      if (sid) document.getElementById('qr-session-id').textContent = sid;
+    });
+  </script>
+
+</body>
+</html>
